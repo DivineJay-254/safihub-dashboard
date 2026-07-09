@@ -500,25 +500,35 @@ function Index() {
           <div className="relative">
             <button
               onClick={() => setExportOpen(o => !o)}
-              disabled={!selected || !filtered.length}
+              disabled={exportingAll || (!collections.length)}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-orange-500 text-white rounded-md hover:bg-orange-600 disabled:opacity-50"
             >
-              <Download size={13} /><span>Export</span>
+              <Download size={13} /><span>{exportingAll ? "Exporting…" : "Export"}</span>
             </button>
             {exportOpen && (
-              <div className="absolute right-0 mt-1 w-44 bg-white border border-gray-200 rounded-md shadow-lg z-10 py-1">
-                <button onClick={exportXLSX} className="w-full text-left px-3 py-2 text-xs hover:bg-gray-50 flex items-center gap-2 text-gray-700">
+              <div className="absolute right-0 mt-1 w-64 bg-white border border-gray-200 rounded-md shadow-lg z-10 py-1">
+                <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wide text-gray-400">All collections</div>
+                <button onClick={exportAllXLSX} className="w-full text-left px-3 py-2 text-xs hover:bg-gray-50 flex items-center gap-2 text-gray-700">
+                  <FileSpreadsheet size={13} className="text-green-600" /> Excel — all collections ({collections.length})
+                </button>
+                <button onClick={exportAllJSON} className="w-full text-left px-3 py-2 text-xs hover:bg-gray-50 flex items-center gap-2 text-gray-700">
+                  <FileJson size={13} className="text-gray-600" /> JSON — all collections
+                </button>
+                <div className="border-t border-gray-100 my-1" />
+                <div className="px-3 pt-1 pb-1 text-[10px] uppercase tracking-wide text-gray-400">Current view {selected ? `(${selected})` : ""}</div>
+                <button onClick={exportXLSX} disabled={!selected || !filtered.length} className="w-full text-left px-3 py-2 text-xs hover:bg-gray-50 flex items-center gap-2 text-gray-700 disabled:opacity-40">
                   <FileSpreadsheet size={13} className="text-green-600" /> Excel (.xlsx)
                 </button>
-                <button onClick={exportCSV} className="w-full text-left px-3 py-2 text-xs hover:bg-gray-50 flex items-center gap-2 text-gray-700">
+                <button onClick={exportCSV} disabled={!selected || !filtered.length} className="w-full text-left px-3 py-2 text-xs hover:bg-gray-50 flex items-center gap-2 text-gray-700 disabled:opacity-40">
                   <FileText size={13} className="text-blue-600" /> CSV
                 </button>
-                <button onClick={exportJSON} className="w-full text-left px-3 py-2 text-xs hover:bg-gray-50 flex items-center gap-2 text-gray-700">
+                <button onClick={exportJSON} disabled={!selected || !filtered.length} className="w-full text-left px-3 py-2 text-xs hover:bg-gray-50 flex items-center gap-2 text-gray-700 disabled:opacity-40">
                   <FileJson size={13} className="text-gray-600" /> JSON
                 </button>
               </div>
             )}
           </div>
+
         </div>
       </header>
 

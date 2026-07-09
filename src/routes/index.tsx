@@ -136,6 +136,7 @@ function Index() {
   const [filterYear, setFilterYear] = useState<string>("");
   const [filterMonth, setFilterMonth] = useState<string>("");
   const [exportOpen, setExportOpen] = useState(false);
+  const [exportingAll, setExportingAll] = useState(false);
   const [payrollOpen, setPayrollOpen] = useState(false);
   const [employeeField, setEmployeeField] = useState<string>("");
   const [payrollDateField, setPayrollDateField] = useState<string>("createdAt");

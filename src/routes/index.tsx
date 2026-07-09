@@ -240,6 +240,53 @@ function Index() {
     setExportOpen(false);
   };
 
+  // Export EVERY collection into one file (multi-sheet XLSX or single JSON)
+  const fetchAllCollections = async () => {
+    const names = collections;
+    const results: { name: string; docs: any[] }[] = [];
+    for (const name of names) {
+      try {
+        const r = await getDocs({ data: { collection: name } });
+        results.push({ name, docs: r.docs ?? [] });
+      } catch (e) {
+        results.push({ name, docs: [] });
+      }
+    }
+    return results;
+  };
+  const exportAllXLSX = async () => {
+    setExportOpen(false);
+    setExportingAll(true);
+    try {
+      const all = await fetchAllCollections();
+      const wb = XLSX.utils.book_new();
+      const summary = all.map(c => ({ Collection: c.name, Documents: c.docs.length }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), "_Summary");
+      for (const c of all) {
+        if (!c.docs.length) continue;
+        const ws = XLSX.utils.json_to_sheet(c.docs.map(flattenDoc));
+        const sheetName = c.name.replace(/[\\/?*[\]:]/g, "_").slice(0, 31) || "sheet";
+        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+      }
+      XLSX.writeFile(wb, `safihub_all_collections_${new Date().toISOString().slice(0,10)}.xlsx`);
+    } finally {
+      setExportingAll(false);
+    }
+  };
+  const exportAllJSON = async () => {
+    setExportOpen(false);
+    setExportingAll(true);
+    try {
+      const all = await fetchAllCollections();
+      const payload: Record<string, any[]> = {};
+      for (const c of all) payload[c.name] = c.docs;
+      download(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }),
+        `safihub_all_collections_${new Date().toISOString().slice(0,10)}.json`);
+    } finally {
+      setExportingAll(false);
+    }
+  };
+
   // -------- Payroll template --------
   // Build a list of {label, year, month|null, docs[]} periods based on rangeMode.
   // rangeMode "current" -> uses toolbar filters on `filtered`.
